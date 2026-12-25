@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zuno</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <link rel="stylesheet" href="style.css?v=32">
+</head>
+<body>
+  <div id="map"></div>
+
+  <header>
+    <button id="status-box" type="button" disabled><span id="status" role="status">Yuklanmoqda…</span></button>
+    <button id="open-search" class="round" type="button" aria-label="Odam qidirish" title="Odam qidirish" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    </button>
+    <button id="open-settings" class="round" type="button" aria-label="Mening profilim" title="Mening profilim" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+    </button>
+  </header>
+
+  <button id="near" class="round" type="button" aria-label="Yaqindagi odamlar" title="Yaqindagi odamlar" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.6 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18.500 14.600c1.700.9 2.700 2.500 3 4.900"/></svg>
+  </button>
+
+  <button id="locate" class="round" type="button" aria-label="Mening joyim" title="Mening joyim">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5"/></svg>
+  </button>
+
+  <button id="around" class="primary" type="button" aria-pressed="false" hidden>Atrofni ko'rish</button>
+
+  <section id="welcome" class="sheet" hidden>
+    <div class="demo" aria-hidden="true"><i></i></div>
+    <h1>Atrofingizda kim bor?</h1>
+    <p>Begonalar sizning aniq joyingizni emas, taxminan 400 metrlik hududni ko'radi. Do'stlaringiz aniq joyingizni ko'radi. 4 km atrofdagilarni ko'rish uchun o'zingiz ham ko'rinishingiz kerak.</p>
+    <label class="check"><input id="adult" type="checkbox"> 18 yoshga to'lganman</label>
+    <button id="enable" class="primary" type="button" disabled>Xaritada ko'rinish</button>
+  </section>
+
+  <section id="person" class="profile" hidden>
+    <button class="close" type="button" aria-label="Yopish">✕</button>
+    <div class="hero">
+      <span id="p-face" class="avatar" aria-hidden="true"></span>
+      <h2 id="p-name"></h2>
+      <p id="p-handle" class="handle"></p>
+      <p id="p-state"></p>
+    </div>
+    <div class="actions">
+      <button id="p-write" class="primary" type="button"></button>
+      <button id="p-map" type="button">Xaritada</button>
+    </div>
+    <button id="p-befriend" type="button"></button>
+    <dl class="stats">
+      <div>
+        <dd><span id="p-faces" class="faces" aria-hidden="true"></span><b id="p-friends">…</b></dd>
+        <dt>do'stlari</dt>
+      </div>
+      <div>
+        <dd>
+          <svg viewBox="0 0 100 56" aria-hidden="true"><g fill="#fff"><ellipse cx="27" cy="28" rx="23" ry="26"/><ellipse cx="73" cy="28" rx="23" ry="26"/></g><g class="iris"><circle cx="33" cy="32" r="13"/><circle cx="67" cy="32" r="13"/></g><g fill="#10163a"><circle cx="33" cy="32" r="7"/><circle cx="67" cy="32" r="7"/></g></svg>
+          <b id="p-views">…</b>
+        </dd>
+        <dt>shu hafta ko'rilgan</dt>
+      </div>
+    </dl>
+    <div id="p-people-box" hidden>
+      <h3>Do'stlari</h3>
+      <ul id="p-people" class="people"></ul>
+    </div>
+    <p id="p-since" class="since"></p>
+    <p id="p-info"></p>
+    <button id="p-unfriend" class="quiet" type="button">Do'stlikdan chiqarish</button>
+    <div class="row">
+      <button id="p-block" class="quiet" type="button">Bloklash</button>
+      <button id="p-report" class="quiet danger" type="button">Shikoyat qilish</button>
+    </div>
+  </section>
+
+  <section id="me" class="profile" hidden>
+    <button class="close" type="button" aria-label="Yopish">✕</button>
+    <div class="hero">
+      <span id="my-face" class="avatar" aria-hidden="true"></span>
+      <button id="change-photo" type="button"></button>
+      <h2 id="my-name"></h2>
+      <button id="my-handle" class="handle" type="button"></button>
+      <p id="my-note"></p>
+    </div>
+    <div class="actions">
+      <button id="open-friends" class="primary" type="button">Do'stlar</button>
+      <button id="my-map" type="button">Xaritada</button>
+    </div>
+    <dl class="stats">
+      <div>
+        <dd><span id="my-faces" class="faces" aria-hidden="true"></span><b id="my-friends"></b></dd>
+        <dt>do'stlarim</dt>
+      </div>
+      <div>
+        <dd>
+          <svg viewBox="0 0 100 56" aria-hidden="true"><g fill="#fff"><ellipse cx="27" cy="28" rx="23" ry="26"/><ellipse cx="73" cy="28" rx="23" ry="26"/></g><g class="iris"><circle cx="33" cy="32" r="13"/><circle cx="67" cy="32" r="13"/></g><g fill="#10163a"><circle cx="33" cy="32" r="7"/><circle cx="67" cy="32" r="7"/></g></svg>
+          <b id="my-views"></b>
+        </dd>
+        <dt>shu hafta ko'rilgan</dt>
+      </div>
+    </dl>
+    <p id="my-since" class="since"></p>
+  </section>
+
+  <section id="photo" class="sheet" hidden>
+    <button class="close" type="button" aria-label="Yopish">✕</button>
+    <h2>Profil rasmi</h2>
+    <p>Rasmni sizni xaritada ko'ra oladigan odamlar ko'radi.</p>
+    <input id="photo-file" type="file" accept="image/*" hidden>
+    <button id="photo-pick" class="primary" type="button">Rasm tanlash</button>
+    <button id="photo-tg" type="button">Telegramdagi rasmni olish</button>
+    <button id="photo-del" class="quiet danger" type="button">Rasmni o'chirish</button>
+  </section>
+
+  <section id="place" class="sheet" hidden>
+    <button class="close" type="button" aria-label="Yopish">✕</button>
+    <h2 id="place-title">Joylashuvingiz topilmadi</h2>
+    <p id="place-help"></p>
+    <button id="allow" class="primary" type="button" hidden>Ruxsatni ochish</button>
+    <button id="pick" type="button">Xaritadan o'zim belgilayman</button>
+    <button id="retry" type="button">Qayta urinish</button>
+  </section>
+
+  <section id="friends" class="sheet" hidden>
+    <button class="close" type="button" aria-label="Yopish">✕</button>
+    <h2>Do'stlar</h2>
+    <fieldset>
+      <legend>Meni xaritada kim ko'radi</legend>
+      <label><input type="radio" name="audience" value="all"><span>Hamma</span></label>
+      <label><input type="radio" name="audience" value="friends"><span>Faqat do'stlar</span></label>
+    </fieldset>
+    <p id="audience-note"></p>
+    <ul id="friend-list" class="people"></ul>
+    <button id="friends-search" class="primary" type="button">ID orqali qidirish</button>
+    <button id="invite" type="button">Havola bilan taklif qilish</button>
+  </section>
+
+  <section id="precise" class="sheet" hidden>
+    <h2>Do'stlaringiz aniq joyingizni ko'radi</h2>
+    <p>Begonalar esa faqat 400 metrlik taxminiy hududni ko'radi. Xaritadan yo'qolish uchun botga /yashirin deb yozing.</p>
+    <button id="precise-ok" class="primary" type="button">Tushunarli</button>
+  </section>
+
+  <section id="handle" class="sheet" hidden>
+    <button id="handle-close" class="close" type="button" aria-label="Yopish">✕</button>
+    <h2>Zuno ID tanlang</h2>
+    <p id="handle-help">Do'stlaringiz sizni shu ID orqali topadi. Uni hamma ko'ra oladi, shuning uchun Telegram username'ingizdan boshqasini tanlang.</p>
+    <form id="handle-form">
+      <label for="handle-input">Zuno ID</label>
+      <input id="handle-input" type="text" maxlength="20" placeholder="masalan, lola_07" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="handle-error">
+      <p id="handle-error" role="alert"></p>
+      <button id="handle-save" class="primary" type="submit">Saqlash</button>
+    </form>
+  </section>
+
+  <section id="nearby" class="sheet" hidden>
+    <button class="close" type="button" aria-label="Yopish">✕</button>
+    <h2>Yaqindagi odamlar</h2>
+    <p id="nearby-note" role="status"></p>
+    <ul id="nearby-list" class="people"></ul>
+  </section>
+
+  <section id="search" class="sheet" hidden>
+    <button class="close" type="button" aria-label="Yopish">✕</button>
+    <h2>Odam qidirish</h2>
+    <form id="search-form">
+      <label for="search-input">Zuno ID</label>
+      <input id="search-input" type="search" maxlength="21" placeholder="kamida 3 ta belgi" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </form>
+    <p id="search-note" role="status"></p>
+    <ul id="search-list" class="people"></ul>
+  </section>
+
+  <script src="app.js?v=32"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WEBAPP_URL: https://${DOMAIN:?.env faylida DOMAIN yozilmagan}
+      HOST: 0.0.0.0
+      PORT: "8000"
+    volumes:
+      - wlink-data:/srv/data
+
+  # HTTPS sertifikatini o'zi oladi va yangilaydi
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:8000
+    ports: ["80:80", "443:443"]
+    volumes:
+      - caddy-data:/data
+    depends_on: [app]
+
+volumes:
+  wlink-data:
+  caddy-data:

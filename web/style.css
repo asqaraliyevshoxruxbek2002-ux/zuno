@@ -1,0 +1,205 @@
+/* Ranglar atlasdan: lojuvard (asosiy), anor, firuza, za'faron, binafsha, barg.
+   Odamlarning ranglari app.js ichida. */
+:root {
+  --paper: #ffffff;
+  --ink: #17204d;
+  --muted: #59618a;
+  --soft: #eceffa;
+  --lapis: #2a3fb0;
+  --on-lapis: #ffffff;
+  --anor: #b81f45;
+  --shadow: 0 1px 2px #17204d2e, 0 6px 20px #17204d24;
+}
+:root[data-theme="dark"] {
+  --paper: #1a2146;
+  --ink: #eef0ff;
+  --muted: #aab2dc;
+  --soft: #28315f;
+  --lapis: #9fb0ff;
+  --on-lapis: #131a3d;
+  --anor: #ff8fa8;
+  --shadow: 0 1px 2px #0006, 0 6px 20px #0006;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 400 16px/1.5 Onest, system-ui, sans-serif; color: var(--ink); background: var(--soft); }
+#map { position: fixed; inset: 0; }
+
+button {
+  min-height: 48px; padding: 10px 18px; border: 0; border-radius: 14px;
+  font: inherit; font-weight: 600; color: var(--ink); background: var(--soft); cursor: pointer;
+}
+button:active { transform: scale(.98); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--lapis); outline-offset: 2px; }
+button:disabled { cursor: default; transform: none; }
+.primary { min-height: 54px; background: var(--lapis); color: var(--on-lapis); }
+.primary:disabled { background: var(--soft); color: var(--muted); }
+.quiet { background: none; color: var(--muted); }
+.danger { color: var(--anor); }
+
+.round {
+  width: 48px; padding: 0; display: grid; place-items: center; border-radius: 50%;
+  background: var(--paper); box-shadow: var(--shadow);
+}
+.round svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+header {
+  position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none;
+}
+header > * { pointer-events: auto; }
+#open-search { margin-left: auto; flex: none; }
+#open-settings { flex: none; }
+#status-box {
+  text-align: left; color: var(--ink);
+  padding: 11px 18px; border-radius: 24px; font-weight: 600; font-size: 15px; line-height: 1.7;
+  background: var(--paper); box-shadow: var(--shadow);
+}
+#status-box:not(:disabled) { background: var(--lapis); color: var(--on-lapis); }
+.picking .maplibregl-canvas { cursor: crosshair; }
+.picking #around { visibility: hidden; }
+#near { position: fixed; right: 12px; top: calc(72px + env(safe-area-inset-top)); }
+.picking #near { visibility: hidden; }
+#locate { position: fixed; right: 12px; bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+#around {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(62px + env(safe-area-inset-bottom));
+  padding: 10px 26px; border-radius: 27px; box-shadow: var(--shadow); white-space: nowrap;
+}
+#around[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+
+/* ---------- pastki oynalar ---------- */
+.sheet {
+  position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; max-width: 520px; margin: auto;
+  max-height: 92%; overflow-y: auto;
+  display: grid; gap: 16px; padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  background: var(--paper); border-radius: 28px 28px 0 0; box-shadow: var(--shadow);
+  animation: rise .28s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes rise { from { transform: translateY(100%); } }
+.sheet h1, .sheet h2 { margin: 0; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.sheet h1 { font-size: 30px; }
+.sheet h2 { font-size: 24px; padding-right: 52px; }
+.sheet p { margin: 0; color: var(--muted); }
+.close { position: absolute; top: 16px; right: 16px; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; }
+.check input { width: 24px; height: 24px; margin: 0; accent-color: var(--lapis); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+fieldset { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 4px; border: 0; border-radius: 16px; background: var(--soft); }
+legend { float: left; grid-column: 1 / -1; padding: 6px 10px; font-weight: 600; }
+fieldset input { position: absolute; opacity: 0; }
+fieldset span { display: grid; place-items: center; min-height: 44px; border-radius: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+fieldset input:checked + span { background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+fieldset input:focus-visible + span { outline: 3px solid var(--lapis); }
+.people { margin: 0; padding: 0; list-style: none; max-height: 34vh; overflow-y: auto; }
+.people li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; font-weight: 600; overflow-wrap: anywhere; }
+.people li + li { border-top: 1px solid var(--soft); }
+.people .who-line { display: grid; min-width: 0; line-height: 1.3; }
+.people small { color: var(--muted); font-weight: 400; font-size: 14px; }
+.people li > button { flex: none; }
+#nearby-list li { min-height: 64px; }
+#nearby-list .who-line { flex: 1; }
+#nearby-list .avatar { width: 44px; height: 44px; font-size: 18px; border: 0; box-shadow: none; }
+form { display: grid; gap: 8px; }
+form label { font-weight: 600; }
+input[type="text"], input[type="search"] {
+  width: 100%; min-height: 54px; padding: 10px 16px; border: 2px solid transparent; border-radius: 14px;
+  font: inherit; font-size: 18px; color: var(--ink); background: var(--soft); appearance: none;
+}
+input::placeholder { color: var(--muted); }
+input[type="text"]:focus, input[type="search"]:focus { outline: none; border-color: var(--lapis); }
+#handle-error { color: var(--anor); font-weight: 600; min-height: 24px; }
+
+/* Yoyilgan rang: xaritadagi hududning kichik nusxasi */
+.demo { border-radius: 58% 42% 47% 53% / 46% 56% 44% 54%; background: color-mix(in srgb, var(--c) 26%, transparent); box-shadow: 0 0 0 2px var(--c), 0 0 16px 3px var(--c); }
+.demo { --c: #0b8a90; position: relative; width: 104px; height: 104px; margin: 12px 0 8px 14px; }
+.demo i {
+  position: absolute; left: 43px; top: 43px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--lapis); border: 3px solid var(--paper); animation: wander 9s ease-in-out infinite;
+}
+@keyframes wander {
+  0%, 100% { transform: translate(-22px, 14px); }
+  25% { transform: translate(18px, 24px); }
+  50% { transform: translate(28px, -14px); }
+  75% { transform: translate(-12px, -28px); }
+}
+.who { display: flex; align-items: center; gap: 16px; padding-right: 52px; }
+.who h2 { padding-right: 0; }
+
+/* ---------- to'liq profil: tepadan egasining atlas ranglari yoyiladi ---------- */
+.profile {
+  --paper: #10163a; --ink: #ffffff; --muted: #c3c9ea; --soft: #ffffff24; --lapis: #ffffff; --on-lapis: #10163a; --anor: #ff9db3;
+  position: fixed; z-index: 6; inset: 0; overflow-y: auto; color: var(--ink);
+  display: flex; flex-direction: column; gap: 20px;
+  padding: calc(64px + env(safe-area-inset-top)) max(20px, calc(50vw - 240px)) calc(20px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(90% 300px at 12% 0, var(--c), transparent),
+    radial-gradient(80% 380px at 100% 40px, var(--c2), transparent), var(--paper);
+  animation: rise .28s cubic-bezier(.2, .8, .2, 1);
+}
+.profile p { margin: 0; color: var(--muted); text-align: center; text-wrap: balance; }
+#p-state::first-letter { text-transform: uppercase; }
+.profile .close { position: absolute; top: calc(14px + env(safe-area-inset-top)); }
+/* Rasm pastiga yopishgan yorliq */
+#change-photo {
+  position: relative; min-height: 44px; margin: -34px 0 4px; padding: 0; background: none; font-size: 14px;
+}
+#change-photo span { display: block; padding: 6px 16px; border-radius: 14px; background: #fff; color: #10163a; box-shadow: 0 4px 14px #0005; }
+.hero { display: grid; justify-items: center; gap: 6px; }
+.hero .avatar { width: 128px; height: 128px; font-size: 52px; margin-bottom: 12px; border: 4px solid #fff; box-shadow: 0 10px 30px #0006; color: #fff; }
+.hero h2 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+#p-state, #my-note { color: #fff; }
+.hero .handle { min-height: 0; padding: 4px 14px; border-radius: 12px; background: var(--soft); color: #fff; font-size: 15px; font-weight: 600; }
+.actions { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.stats div { display: flex; flex-direction: column; align-items: center; }
+.stats dd { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 116px; }
+.stats b { font-size: 46px; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin-top: 10px; }
+.stats dt { color: var(--muted); font-weight: 600; margin-top: 4px; }
+.stats svg { width: 96px; }
+.stats .iris { fill: var(--c2); }
+.faces { display: flex; justify-content: center; }
+.faces .avatar { width: 54px; height: 54px; font-size: 20px; border-color: var(--paper); box-shadow: none; margin-left: -14px; }
+.faces .avatar:first-child { margin-left: 0; }
+.faces .avatar.blank { background: var(--soft); }
+.profile .since { font-weight: 600; color: #fff; white-space: pre-line; }
+#p-info { font-size: 14px; }
+#p-people-box h3 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+#p-people { max-height: none; }
+.people li > button:disabled { background: none; }
+
+/* ---------- profil rasmlari ---------- */
+.avatar {
+  flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 34%;
+  background: var(--c) center / cover; border: 3px solid var(--paper); box-shadow: 0 0 0 3px var(--c);
+  color: var(--paper); font: 800 28px/1 Onest, system-ui, sans-serif;
+}
+.pin {
+  /* position yozilmaydi: MapLibre belgini absolute bilan joylashtiradi */
+  width: 52px; height: 52px; min-height: 0; padding: 0; background: none; border-radius: 34%;
+  font-family: Onest, system-ui, sans-serif;
+}
+.pin:active { transform: none; }
+.pin .avatar { width: 52px; height: 52px; font-size: 21px; box-shadow: var(--shadow); }
+.pin:not(.online) .avatar { filter: saturate(.35); }
+.pin b {
+  position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); max-width: 130px;
+  padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; line-height: 1.5;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: var(--paper); color: var(--ink); box-shadow: var(--shadow);
+}
+.pin.friend b { background: var(--c); color: var(--paper); }
+.pin.online::after {
+  content: ""; position: absolute; right: -3px; top: -3px; width: 15px; height: 15px; border-radius: 50%;
+  background: #1fa45b; border: 3px solid var(--paper);
+}
+.pin.selected { z-index: 2; }
+.pin.selected b { background: var(--ink); color: var(--paper); }
+
+[data-theme="dark"] .maplibregl-ctrl-attrib { background: #1a2146cc; color: var(--muted); }
+[data-theme="dark"] .maplibregl-ctrl-attrib a { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
